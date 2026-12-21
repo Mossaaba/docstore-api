@@ -1,6 +1,29 @@
 # Document Store API
 
-A RESTful document storage API built with Go, featuring a clean layered architecture and comprehensive testing. This project demonstrates CRUD operations with proper concurrency control, HTTP / HTTPS endpoints, Swagger documentation, and monitoring stack using Grafana + Prometheus + Loki.
+**A Go REST API starter you can clone and build on**: JWT auth, Swagger UI, layered code with tests, Docker, CI, and a Grafana + Prometheus + Loki monitoring stack.
+
+Storage is in memory behind a service layer, so there is no database to set up. Data is lost on restart: plug in your own store before using it for real.
+
+## Try it in one command
+
+You need Docker, `docker-compose`, `make` and `openssl`.
+
+```bash
+git clone https://github.com/Mossaaba/docstore-api.git
+cd docstore-api
+make dev
+```
+
+The first run creates `environments/.env.development` with a random JWT secret and admin password. Then open the Swagger UI: http://localhost:8080/swagger/index.html
+
+Get a token from the command line:
+
+```bash
+. environments/.env.development
+curl -X POST http://localhost:8080/api/v1/auth/login \
+  -H "Content-Type: application/json" \
+  -d "{\"username\": \"$ADMIN_USERNAME\", \"password\": \"$ADMIN_PASSWORD\"}"
+```
 
 ## Features
 
@@ -96,7 +119,7 @@ docstore-api/
 ## Quick Start
 
 ### Prerequisites
-- Go 1.21 or higher (for local development)
+- Go 1.24 or higher (for local development)
 - Docker and Docker Compose (recommended)
 
 ### Local Development
@@ -167,7 +190,7 @@ Response:
 ```json
 {
   "token": "$JWT_TOKEN",
-  "user": "$ADMIN_PASSWORD"
+  "user": "$ADMIN_USERNAME"
 }
 ```
 
@@ -347,7 +370,7 @@ make precommit-run # Run pre-commit
 - **Token Expiration**: 24 hours
 - **Algorithm**: HS256 (HMAC with SHA-256)
 - **Header Format**: `Authorization: Bearer <token>`
-- **Secret Key**: Configurable via environment variable (defaults to demo key)
+- **Secret Key**: Set with `JWT_SECRET`. There is no default: the API refuses to start without it
 
 
 ### Production Security Notes
@@ -357,3 +380,7 @@ make precommit-run # Run pre-commit
 - Consider implementing refresh tokens for better security
 - Add rate limiting for authentication endpoints
 - Never commit `.env` files to version control
+
+## License
+
+[MIT](LICENSE)

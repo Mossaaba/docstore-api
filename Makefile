@@ -39,7 +39,16 @@ prod-monitoring-logs: ## Show monitoring services logs
 ########## ########## ########## ##########
 
 # Development Docker commands
-dev: ## Run the application in development mode with hot reload
+environments/.env.development: ## Create the dev config with random secrets (never overwrites)
+	@umask 077; \
+	secret=$$(openssl rand -hex 32) && pass=$$(openssl rand -hex 12) && \
+	sed -e "s/^JWT_SECRET=$$/JWT_SECRET=$$secret/" \
+	    -e "s/^ADMIN_USERNAME=$$/ADMIN_USERNAME=admin/" \
+	    -e "s/^ADMIN_PASSWORD=$$/ADMIN_PASSWORD=$$pass/" \
+	    environments/.env.example > $@
+	@echo "Created $@ with a random JWT secret and admin password"
+
+dev: environments/.env.development ## Run the application in development mode
 	docker-compose -f docker/compose.dev.yml up --build -d
 	@echo "Development environment started in background"
 	@echo "Use 'make dev-logs' to view logs"
