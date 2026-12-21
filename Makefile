@@ -2,6 +2,8 @@
 
 .PHONY: help build run stop dev test  docker-test logs
 
+PROD_COMPOSE = docker-compose --env-file environments/.env.production -f docker/compose.prod.yml
+
 # Default target
 help: ## Show this help message
 	@echo 'Usage: make [target]'
@@ -13,25 +15,25 @@ help: ## Show this help message
 ########## ########## ########## ##########
 
 prod-build: ## Build production image with .env.production
-	docker-compose -f docker/compose.prod.yml build
+	$(PROD_COMPOSE) build
 
 prod: ## Run with nginx reverse proxy using .env.production
-	docker-compose -f docker/compose.prod.yml up -d
+	$(PROD_COMPOSE) up -d
 
 prod-logs: ## Show production logs
-	docker-compose -f docker/compose.prod.yml logs -f docstore-api
+	$(PROD_COMPOSE) logs -f docstore-api
 
 prod-stop: ## Stop production setup with nginx
-	docker-compose -f docker/compose.prod.yml down
+	$(PROD_COMPOSE) down
 
 prod-up: ## Start production with monitoring stack
-	docker-compose -f docker/compose.prod.yml up -d
+	$(PROD_COMPOSE) up -d
 
 prod-monitoring: ## Start only monitoring services (Grafana, Prometheus, Loki)
-	docker-compose -f docker/compose.prod.yml up -d grafana prometheus loki promtail
+	$(PROD_COMPOSE) up -d grafana prometheus loki promtail
 
 prod-monitoring-logs: ## Show monitoring services logs
-	docker-compose -f docker/compose.prod.yml logs -f grafana prometheus loki promtail
+	$(PROD_COMPOSE) logs -f grafana prometheus loki promtail
 
 
 ########## ########## ########## ##########
@@ -48,7 +50,7 @@ environments/.env.development: ## Create the dev config with random secrets (nev
 	    environments/.env.example > $@
 	@echo "Created $@ with a random JWT secret and admin password"
 
-dev: environments/.env.development ## Run the application in development mode
+dev: environments/.env.development ## Run the application in development mode with hot reload
 	docker-compose -f docker/compose.dev.yml up --build -d
 	@echo "Development environment started in background"
 	@echo "Use 'make dev-logs' to view logs"
@@ -99,7 +101,7 @@ swagger-dev: ## Generate swagger documentation for development environment
 	docker-compose -f docker/compose.dev.yml exec docstore-api-dev sh -c "cd /app/src && swag init -g main.go --output docs --instanceName dev"
 
 swagger-prod-rebuild: ## Rebuild production image with updated Swagger docs
-	docker-compose -f docker/compose.prod.yml build --no-cache
+	$(PROD_COMPOSE) build --no-cache
 
 ########## ########## ########## ##########
 ########## Pre-commit commands
