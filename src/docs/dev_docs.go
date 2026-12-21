@@ -558,7 +558,7 @@ var SwaggerInfodev = &swag.Spec{
 	Host:             "localhost:8080",
 	BasePath:         "/",
 	Schemes:          []string{},
-	Title:            "Hornetsecurity-Document Store API",
+	Title:            "Document Store API",
 	Description:      "A simple document storage API with CRUD operations and JWT authentication",
 	InfoInstanceName: "dev",
 	SwaggerTemplate:  docTemplatedev,

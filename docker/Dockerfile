@@ -1,5 +1,5 @@
 # Build stage
-FROM golang:1.24-alpine AS builder
+FROM golang:1.26-alpine AS builder
 
 # Install git and ca-certificates (needed for fetching dependencies)
 RUN apk add --no-cache git ca-certificates tzdata
@@ -21,9 +21,9 @@ RUN go mod verify
 COPY . .
 
 # Generate swagger docs for production
-RUN go install github.com/swaggo/swag/cmd/swag@latest
+RUN go install github.com/swaggo/swag/cmd/swag@v1.16.6
 WORKDIR /build/src
-RUN sed -e 's/@title Hornetsecurity-Document Store API/@title Hornet Security-Document Store API - Production/' \
+RUN sed -e 's/@title Document Store API/@title Document Store API - Production/' \
     -e 's/@description A simple document storage API with CRUD operations/@description A simple document storage API with CRUD operations - Production Environment/' \
     main.go > main_temp.go && \
     swag init -g main_temp.go --output docs --instanceName prod && \
@@ -51,16 +51,8 @@ RUN mkdir -p /home/appuser && chown appuser:appuser /home/appuser
 # Copy the binary
 COPY --from=builder /build/app /app
 
-# Copy config directory for environment file loading
-COPY --from=builder /build/config /config
-
-# Copy SSL certificates for HTTPS support
-COPY --from=builder /build/ssl /ssl
-
-# Fix SSL certificate permissions for appuser
-RUN chown -R appuser:appuser /ssl && \
-    chmod 644 /ssl/cert.pem && \
-    chmod 600 /ssl/key.pem
+# Configuration comes from environment variables. Certificates are mounted at
+# runtime in /ssl, so no private key ends up in the image.
 
 # Use non-root user
 USER appuser

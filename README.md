@@ -119,7 +119,7 @@ docstore-api/
 ## Quick Start
 
 ### Prerequisites
-- Go 1.24 or higher (for local development)
+- Go 1.26 or higher (for local development)
 - Docker and Docker Compose (recommended)
 
 ### Local Development
@@ -298,7 +298,12 @@ cp environments/.env.example environments/.env.development
 ### Production Setup
 ```bash
 cp environments/.env.example environments/.env.production
-# Edit environments/.env.production with secure production values
+# Set APP_ENV=production, JWT_SECRET, ADMIN_USERNAME, ADMIN_PASSWORD and GRAFANA_ADMIN_PASSWORD
+```
+
+Nginx needs `ssl/cert.pem` and `ssl/key.pem`. For a local test, create self-signed ones:
+```bash
+(cd ssl && bash generate-certs.sh)
 ```
 
 ### Environment File Loading Priority

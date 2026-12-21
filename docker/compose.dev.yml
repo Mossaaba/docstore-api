@@ -17,10 +17,8 @@ services:
       # Mount source code for hot reload
       - ..:/app
       - /app/vendor
-      # Mount config directory
-      - ../config:/app/config
-    working_dir: /app/src
-    command: go run main.go
+    working_dir: /app
+    command: air -c .air.toml
     restart: unless-stopped
     networks:
       - docstore-dev-network

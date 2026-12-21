@@ -6,7 +6,7 @@ This document describes the monitoring stack for the DocStore API in production.
 
 ### Grafana (Port 3000)
 - **URL**: http://localhost:3000
-- **Default Login**: admin / admin123
+- **Login**: `admin` / the `GRAFANA_ADMIN_PASSWORD` set in `environments/.env.production`
 - **Purpose**: Visualization and dashboards for metrics and logs
 
 ### Prometheus (Port 9090)
@@ -69,12 +69,18 @@ All logs are automatically labeled with:
 make prod-up
 
 # Or start monitoring services only
-docker-compose -f docker/docker-compose.prod.yml up grafana prometheus loki promtail -d
+make prod-monitoring
+```
+
+Grafana reads its password only when its volume is first created. To change it later:
+
+```bash
+docker exec docstore-grafana-prod grafana cli admin reset-admin-password "<new password>"
 ```
 
 ## Accessing Services
 
-1. **Grafana**: http://localhost:3000 (admin/admin123)
+1. **Grafana**: http://localhost:3000
 2. **Prometheus**: http://localhost:9090
 3. **API Health**: http://localhost:8080/health
 4. **API Metrics**: http://localhost:8080/metrics

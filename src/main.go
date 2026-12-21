@@ -1,5 +1,5 @@
 // Package main provides the Document Store API
-// @title Hornetsecurity-Document Store API
+// @title Document Store API
 // @version 1.0
 // @description A simple document storage API with CRUD operations and JWT authentication
 // @termsOfService http://swagger.io/terms/
