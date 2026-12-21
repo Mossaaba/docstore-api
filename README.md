@@ -119,7 +119,7 @@ docstore-api/
 ## Quick Start
 
 ### Prerequisites
-- Go 1.24 or higher (for local development)
+- Go 1.26 or higher (for local development)
 - Docker and Docker Compose (recommended)
 
 ### Local Development
